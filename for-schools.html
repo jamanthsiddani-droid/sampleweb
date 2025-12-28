@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Schools - Smart Zen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0F172A; }
+        .gradient-text { background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body class="text-gray-200">
+    <header class="bg-slate-900/70 backdrop-blur-md sticky top-0 z-50 border-b border-slate-700">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="./index.html" class="flex items-center gap-2 text-2xl font-bold gradient-text">
+                <img src="https://placehold.co/40x40/1e293b/c084fc?text=SZ" alt="Smart Zen Logo" id="site-logo" class="h-8 w-8 rounded-full">
+                Smart Zen
+            </a>
+            <div class="flex items-center gap-4">
+                 <a href="./index.html" class="text-gray-300 hover:text-indigo-400 transition-colors font-medium">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Home
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="py-20 px-4 sm:px-6 lg:px-8 text-center bg-slate-900/50">
+             <div class="max-w-4xl mx-auto">
+                <h1 id="forschools-headline" class="text-4xl font-extrabold text-white sm:text-5xl md:text-6xl">Partner with the Future of Education</h1>
+                <p class="mt-6 text-xl text-gray-400">Bring Smart Zen's cutting-edge, project-based curriculum in AI, Robotics, and Coding to your institution and empower your students for the jobs of tomorrow.</p>
+                <div class="mt-8">
+                    <a href="./register.html" class="bg-indigo-600 text-white px-8 py-4 rounded-lg hover:bg-indigo-500 transition-colors font-semibold text-lg inline-block">Become a Partner School</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Benefits Section -->
+        <section class="py-20 px-4 sm:px-6 lg:px-8">
+            <div class="container mx-auto">
+                <div class="text-center mb-12">
+                     <h2 class="text-3xl font-bold text-white">Why Partner with Smart Zen?</h2>
+                </div>
+                <div id="forschools-benefits" class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                    <!-- Benefits will be dynamically loaded here by JavaScript -->
+                    <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <i class="fas fa-cogs text-3xl gradient-text mb-4"></i>
+                        <h3 class="font-bold text-xl text-white">Seamless Curriculum Integration</h3>
+                        <p class="text-gray-400 mt-2">Our modular courses are designed to complement your existing computer science and STEM programs with ease.</p>
+                    </div>
+                     <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <i class="fas fa-chalkboard-teacher text-3xl gradient-text mb-4"></i>
+                        <h3 class="font-bold text-xl text-white">Comprehensive Teacher Training</h3>
+                        <p class="text-gray-400 mt-2">We provide your faculty with the training and resources they need to confidently deliver our curriculum.</p>
+                    </div>
+                     <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <i class="fas fa-chart-line text-3xl gradient-text mb-4"></i>
+                        <h3 class="font-bold text-xl text-white">Dedicated Support & Tracking</h3>
+                        <p class="text-gray-400 mt-2">Gain access to a dedicated school portal for real-time student progress tracking and dedicated support.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonial Section -->
+        <section class="py-20 px-4 sm:px-6 lg:px-8 bg-slate-900/50">
+            <div class="max-w-3xl mx-auto text-center">
+                 <img src="https://placehold.co/100x100/1e293b/c084fc?text=FK" class="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-indigo-500">
+                <blockquote class="text-2xl font-medium text-white">
+                    "Partnering with Smart Zen has transformed our technology program. Our students are more engaged than ever, and their problem-solving skills have seen a remarkable improvement."
+                </blockquote>
+                <cite class="block mt-6 not-italic">
+                    <span class="font-bold text-gray-300">Mrs. Anjali Rao</span>
+                    <span class="text-gray-400">, Principal at Future Kids School</span>
+                </cite>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- NEW: CONTENT LOADING SCRIPT ---
+            const loadPageContent = () => {
+                const savedContentJSON = localStorage.getItem('smartZenSiteContent');
+                if (!savedContentJSON) return;
+                
+                const siteContent = JSON.parse(savedContentJSON);
+
+                // 1. Update Logo
+                if (siteContent.homepage && siteContent.homepage.logo) {
+                    document.getElementById('site-logo').src = siteContent.homepage.logo;
+                }
+
+                // 2. Update For Schools Page Content
+                const forSchools = siteContent.forSchools;
+                if(forSchools) {
+                    document.getElementById('forschools-headline').textContent = forSchools.headline;
+                    
+                    const benefitsContainer = document.getElementById('forschools-benefits');
+                    benefitsContainer.innerHTML = ''; // Clear existing benefits
+                    const benefits = forSchools.benefits.split(',').map(b => b.trim());
+
+                    // We'll use some default descriptions and icons, but the titles come from the admin panel
+                    const benefitDetails = [
+                        { icon: 'fa-cogs', desc: 'Our modular courses are designed to complement your existing computer science and STEM programs with ease.'},
+                        { icon: 'fa-chalkboard-teacher', desc: 'We provide your faculty with the training and resources they need to confidently deliver our curriculum.'},
+                        { icon: 'fa-chart-line', desc: 'Gain access to a dedicated school portal for real-time student progress tracking and dedicated support.'}
+                    ];
+
+                    benefits.forEach((benefitTitle, index) => {
+                        const detail = benefitDetails[index] || { icon: 'fa-check-circle', desc: 'A key benefit for your institution.'};
+                        const benefitEl = document.createElement('div');
+                        benefitEl.className = 'bg-slate-800/60 p-6 rounded-xl border border-slate-700';
+                        benefitEl.innerHTML = `
+                            <i class="fas ${detail.icon} text-3xl gradient-text mb-4"></i>
+                            <h3 class="font-bold text-xl text-white">${benefitTitle}</h3>
+                            <p class="text-gray-400 mt-2">${detail.desc}</p>
+                        `;
+                        benefitsContainer.appendChild(benefitEl);
+                    });
+                }
+            };
+
+            loadPageContent();
+        });
+    </script>
+
+</body>
+</html>
+

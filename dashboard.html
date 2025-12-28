@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Dashboard - Smart Zen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0F172A; }
+        .gradient-text { background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        /* Modal Styles */
+        .modal-overlay {
+            background-color: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            transform: translateY(20px) scale(0.95);
+            opacity: 0;
+        }
+        .modal-overlay.flex {
+            opacity: 1;
+        }
+        .modal-overlay.flex .modal-content {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+    <header class="bg-slate-900/70 backdrop-blur-md sticky top-0 z-50 border-b border-slate-700">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="./index.html" class="flex items-center gap-2 text-2xl font-bold gradient-text">
+                <img src="https://placehold.co/40x40/1e293b/c084fc?text=SZ" alt="Smart Zen Logo" class="h-8 w-8 rounded-full">
+                School Dashboard
+            </a>
+            <div class="flex items-center gap-4">
+                 <a href="./index.html" id="logout-button" class="text-gray-300 hover:text-indigo-400 transition-colors font-medium">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="py-12 px-4 sm:px-6 lg:px-8">
+        <div class="container mx-auto">
+            <h1 id="welcome-message" class="text-3xl font-bold text-white mb-8">Welcome, [School Name]</h1>
+
+            <!-- Your School's Snapshot Section -->
+            <div class="mb-10">
+                <h2 class="text-2xl font-semibold text-white mb-4">Your School's Snapshot</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700 flex items-center gap-4">
+                        <i class="fas fa-handshake text-3xl text-green-400"></i>
+                        <div>
+                            <p class="text-lg font-bold text-white">Partnership Started</p>
+                            <p class="text-sm text-gray-400">January 15, 2024</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700 flex items-center gap-4">
+                        <i class="fas fa-users text-3xl text-blue-400"></i>
+                        <div>
+                            <p class="text-lg font-bold text-white">150+ Active Students</p>
+                            <p class="text-sm text-gray-400">Enrolled in Smart Zen courses</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700 flex items-center gap-4">
+                        <i class="fas fa-brain text-3xl text-indigo-400"></i>
+                         <div>
+                            <p class="text-lg font-bold text-white">Top Performing Course</p>
+                            <p class="text-sm text-gray-400">AI & Machine Learning</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Roster -->
+            <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-lg">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-semibold text-white">Student Roster</h2>
+                    <input type="text" id="search-student" placeholder="Search students..." class="w-1/3 bg-slate-700 border border-slate-600 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-slate-600 text-sm text-gray-400">
+                                <th class="py-3 px-4">Student Name</th>
+                                <th class="py-3 px-4">Grade</th>
+                                <th class="py-3 px-4">Overall Progress</th>
+                                <th class="py-3 px-4 text-center">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table-body" class="divide-y divide-slate-700">
+                            <!-- Dummy Data Rows -->
+                            <tr data-student='{"name": "Aarav Sharma", "grade": "8th", "courses": [{"name": "Programming", "completion": 85, "project": "Submitted", "score": 9.2}, {"name": "AI & ML", "completion": 60, "project": "In Progress", "score": 7.8}, {"name": "Robotics", "completion": 30, "project": "Not Started", "score": 6.5}], "suggestions": ["Complete the final project for the Robotics course.", "Review modules 4 and 5 in the AI & ML curriculum."]}'>
+                                <td class="py-4 px-4 font-medium text-white">Aarav Sharma</td>
+                                <td class="py-4 px-4">8th</td>
+                                <td class="py-4 px-4">
+                                    <div class="w-full bg-slate-600 rounded-full h-2.5"><div class="bg-green-500 h-2.5 rounded-full" style="width: 75%"></div></div>
+                                </td>
+                                <td class="py-4 px-4 text-center">
+                                    <button class="view-details-btn text-indigo-400 hover:text-indigo-300 font-semibold">View Details</button>
+                                </td>
+                            </tr>
+                            <tr data-student='{"name": "Priya Patel", "grade": "9th", "courses": [{"name": "Programming", "completion": 100, "project": "Graded", "score": 9.8}, {"name": "AI & ML", "completion": 90, "project": "Submitted", "score": 9.1}, {"name": "Robotics", "completion": 75, "project": "In Progress", "score": 8.5}], "suggestions": ["Begin the capstone project for the Robotics course.", "Explore advanced topics in AI ethics module."]}'>
+                                <td class="py-4 px-4 font-medium text-white">Priya Patel</td>
+                                <td class="py-4 px-4">9th</td>
+                                <td class="py-4 px-4">
+                                     <div class="w-full bg-slate-600 rounded-full h-2.5"><div class="bg-blue-500 h-2.5 rounded-full" style="width: 90%"></div></div>
+                                </td>
+                                <td class="py-4 px-4 text-center">
+                                    <button class="view-details-btn text-indigo-400 hover:text-indigo-300 font-semibold">View Details</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Student Details Modal -->
+    <div id="details-modal" class="modal-overlay fixed inset-0 z-50 items-center justify-center hidden opacity-0">
+        <div class="modal-content bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-slate-800/80 backdrop-blur-sm p-6 border-b border-slate-700 flex justify-between items-center">
+                <h2 id="modal-student-name" class="text-2xl font-bold text-white">Progress Report</h2>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <div class="p-8">
+                <!-- Course Breakdown Table -->
+                <div>
+                    <h3 class="font-semibold text-white text-lg mb-4">Course Breakdown</h3>
+                    <table class="w-full text-left">
+                        <thead>
+                             <tr class="border-b border-slate-600 text-sm text-gray-400">
+                                <th class="py-2 px-3">Course Name</th>
+                                <th class="py-2 px-3 text-center">Completion</th>
+                                <th class="py-2 px-3 text-center">Project Status</th>
+                                <th class="py-2 px-3 text-center">Performance Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-course-table" class="divide-y divide-slate-700">
+                            <!-- JS will populate this -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Suggestions Section -->
+                <div class="mt-8">
+                    <h3 class="font-semibold text-white text-lg mb-4">Suggestions for Improvement</h3>
+                    <ul id="modal-suggestions" class="list-disc list-inside space-y-2 text-gray-300">
+                         <!-- JS will populate this -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- FIX: More robust authentication check ---
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userJson = localStorage.getItem('smartZenUser');
+            let userData = null;
+
+            if (userJson) {
+                try {
+                    userData = JSON.parse(userJson);
+                } catch (e) {
+                    console.error("Error parsing user data:", e);
+                    // If data is corrupted, treat as logged out
+                    localStorage.removeItem('smartZenUser');
+                    localStorage.removeItem('isLoggedIn');
+                }
+            }
+
+            if (!isLoggedIn || !userData) {
+                // Redirect if not properly logged in
+                window.location.href = './login.html';
+                return; // Stop further script execution to prevent errors on this page
+            }
+            
+            // If logged in, proceed to set up the page
+            document.getElementById('welcome-message').textContent = `Welcome, ${userData.schoolName}`;
+
+            // Logout
+            document.getElementById('logout-button').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('smartZenUser');
+                window.location.href = './index.html';
+            });
+
+            // Modal functionality
+            const modal = document.getElementById('details-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const modalStudentName = document.getElementById('modal-student-name');
+            const modalCourseTable = document.getElementById('modal-course-table');
+            const modalSuggestions = document.getElementById('modal-suggestions');
+            
+            document.querySelectorAll('.view-details-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const row = e.target.closest('tr');
+                    const studentData = JSON.parse(row.dataset.student);
+                    
+                    // Populate Modal
+                    modalStudentName.textContent = `Progress Report: ${studentData.name}`;
+                    
+                    // Clear previous data
+                    modalCourseTable.innerHTML = '';
+                    modalSuggestions.innerHTML = '';
+                    
+                    // Populate courses
+                    studentData.courses.forEach(course => {
+                        const courseRow = `
+                            <tr>
+                                <td class="py-3 px-3 font-medium">${course.name}</td>
+                                <td class="py-3 px-3 text-center">${course.completion}%</td>
+                                <td class="py-3 px-3 text-center">${course.project}</td>
+                                <td class="py-3 px-3 text-center font-semibold">${course.score}/10</td>
+                            </tr>
+                        `;
+                        modalCourseTable.innerHTML += courseRow;
+                    });
+                    
+                    // Populate suggestions
+                     studentData.suggestions.forEach(suggestion => {
+                        const suggestionItem = `<li>${suggestion}</li>`;
+                        modalSuggestions.innerHTML += suggestionItem;
+                    });
+
+                    // Show Modal
+                    modal.classList.remove('hidden');
+                    setTimeout(() => modal.classList.add('flex'), 10); // Start transition
+                });
+            });
+
+            function closeModal() {
+                 modal.classList.remove('flex');
+                 setTimeout(() => modal.classList.add('hidden'), 300); // Wait for transition
+            }
+
+            closeModalBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if(e.target === modal) { // only close if clicking on the overlay itself
+                    closeModal();
+                }
+            });
+
+            // Search
+            const searchInput = document.getElementById('search-student');
+            const tableBody = document.getElementById('student-table-body');
+            const allRows = Array.from(tableBody.getElementsByTagName('tr'));
+            searchInput.addEventListener('keyup', () => {
+                const searchTerm = searchInput.value.toLowerCase();
+                allRows.forEach(row => {
+                    const studentName = row.cells[0].textContent.toLowerCase();
+                    row.style.display = studentName.includes(searchTerm) ? '' : 'none';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

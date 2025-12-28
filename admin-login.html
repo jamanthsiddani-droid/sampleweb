@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Smart Zen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0F172A; }
+        .gradient-text { background: linear-gradient(to right, #ef4444, #f87171); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body class="text-gray-200">
+    <header class="bg-slate-900/70 backdrop-blur-md sticky top-0 z-50 border-b border-slate-700">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="./index.html" class="flex items-center gap-2 text-2xl font-bold gradient-text">
+                <i class="fas fa-shield-halved"></i>
+                Admin Login
+            </a>
+            <a href="./index.html" class="text-gray-300 hover:text-red-400 transition-colors font-medium">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Home
+            </a>
+        </nav>
+    </header>
+
+    <main class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full space-y-8 bg-slate-800/60 p-10 rounded-xl border border-slate-700 shadow-2xl shadow-red-500/10">
+            <div>
+                <h2 class="mt-6 text-center text-3xl font-extrabold text-white">
+                    Admin Control Panel
+                </h2>
+                <p class="mt-2 text-center text-sm text-gray-400">
+                    Please enter your credentials to continue.
+                </p>
+            </div>
+            <form id="admin-login-form" class="mt-8 space-y-6">
+                <div id="error-message" class="hidden text-red-400 text-sm text-center bg-red-500/20 p-3 rounded-md"></div>
+                <div class="rounded-md shadow-sm -space-y-px">
+                    <div>
+                        <label for="email-address" class="sr-only">Email address</label>
+                        <input id="email-address" name="email" type="email" autocomplete="email" required class="appearance-none rounded-none relative block w-full px-3 py-3 border border-slate-600 bg-slate-700 text-gray-200 rounded-t-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm" placeholder="Email address">
+                    </div>
+                    <div>
+                        <label for="password" class="sr-only">Password</label>
+                        <input id="password" name="password" type="password" autocomplete="current-password" required class="appearance-none rounded-none relative block w-full px-3 py-3 border border-slate-600 bg-slate-700 text-gray-200 rounded-b-md focus:outline-none focus:ring-red-500 focus:border-red-500 focus:z-10 sm:text-sm" placeholder="Password">
+                    </div>
+                </div>
+                <div>
+                    <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 focus:ring-offset-slate-800">
+                        Sign in
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginForm = document.getElementById('admin-login-form');
+            const errorMessage = document.getElementById('error-message');
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault(); // Prevent the form from actually submitting
+
+                const email = document.getElementById('email-address').value;
+                const password = document.getElementById('password').value;
+
+                // --- IMPORTANT: These are the correct login details for the simulation ---
+                const correctEmail = 'admin@smartzen.com';
+                const correctPassword = 'admin123';
+
+                if (email === correctEmail && password === correctPassword) {
+                    // Success: Redirect to the admin dashboard
+                    window.location.href = './admin-dashboard.html';
+                } else {
+                    // Failure: Show an error message
+                    errorMessage.textContent = 'Invalid email or password.';
+                    errorMessage.classList.remove('hidden');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
+

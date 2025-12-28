@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Zen - Shape the Future</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icon Library -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Tone.js for sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0F172A; /* Slate 900 */
+            cursor: none;
+            overflow-x: hidden; /* Prevent horizontal scrollbar from robot animation */
+            position: relative;
+        }
+        /* Background image with blur effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: var(--bg-image, url('https://placehold.co/1920x1080/1e293b/c084fc?text=Smart+Zen'));
+            background-size: cover;
+            background-position: center;
+            filter: blur(8px) brightness(0.7);
+            z-index: -1;
+        }
+        /* -- FIX: Updated Spotlight and Cursor Styles -- */
+        #magic-mouse-spotlight {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            pointer-events: none;
+            z-index: 9999;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(167, 139, 250, 0.15) 0%, transparent 60%);
+            /* Centered transform is key */
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.3s ease-out, background 0.3s ease-out;
+        }
+
+        body:hover #magic-mouse-spotlight {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .custom-cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: #c084fc;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            /* Centered transform is key */
+            transform: translate(-50%, -50%);
+            transition: left 0.1s ease-out, top 0.1s ease-out;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px #a78bfa, 0 0 40px #a78bfa, 0 0 60px #a78bfa;
+        }
+        .nav-link, .cta-button, .interactive-card {
+            transition: all 0.3s ease;
+        }
+        .interactive-card:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 10px 30px rgba(129, 140, 248, 0.2);
+            border-color: #818cf8;
+        }
+        .section {
+            border-bottom: 1px solid #1e293b; /* Slate 800 */
+        }
+        /* Enhanced Navigation Tooltip */
+        .nav-link {
+            position: relative;
+        }
+        .nav-tooltip {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.8);
+            background: linear-gradient(135deg, #4f46e5, #7c3aed); /* Dark purple gradient */
+            color: white; /* White text */
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 1rem; /* Slightly smaller for better fit */
+            font-weight: 600;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            pointer-events: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .nav-link:hover .nav-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) scale(1);
+            bottom: -60px;
+        }
+
+        /* Robot Assistant Styles */
+        #robot-assistant {
+            position: fixed;
+            bottom: 20px;
+            right: -150px; /* Start off-screen */
+            z-index: 1001;
+            width: 120px;
+            cursor: pointer;
+            transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+            animation: slideIn 1s ease-out 1s forwards;
+        }
+        #robot-assistant .robot-arm {
+             animation: waveHand 2s ease-in-out 2s 3; /* Wave 3 times after sliding in */
+             transform-origin: 20px 45px; /* Set pivot point for waving */
+        }
+        #robot-chat-bubble {
+            position: absolute;
+            bottom: 130px;
+            right: 0px;
+            width: 220px;
+            background-color: #1e293b;
+            padding: 12px;
+            border-radius: 12px;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px) scale(0.8);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            pointer-events: none; /* Let clicks go to the robot */
+        }
+        #robot-chat-bubble.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto; /* Enable clicks on options */
+        }
+        #robot-chat-bubble button {
+            background-color: #4f46e5;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #robot-chat-bubble button:hover {
+            background-color: #6366f1;
+        }
+       
+        @keyframes slideIn {
+            from { right: -150px; }
+            to { right: 20px; }
+        }
+       
+        @keyframes waveHand {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(25deg); }
+            75% { transform: rotate(-15deg); }
+        }
+        .loader {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #FFF;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+    <div id="magic-mouse-spotlight"></div>
+    <div class="custom-cursor"></div>
+
+    <!-- Header -->
+    <header id="header" class="bg-slate-900/70 backdrop-blur-md sticky top-0 z-50 border-b border-slate-700">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="./index.html" class="flex items-center gap-2 text-2xl font-bold gradient-text">
+                <img src="https://placehold.co/60x60/1e293b/c084fc?text=SZ" alt="Smart Zen Logo" id="site-logo" class="h-12 w-12 rounded-full">
+                Smart Zen
+            </a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#features" class="nav-link text-gray-300 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-star text-xl"></i>
+                    <span class="nav-tooltip">Features</span>
+                </a>
+                <a href="#courses" class="nav-link text-gray-300 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-book-open text-xl"></i>
+                    <span class="nav-tooltip">Courses</span>
+                </a>
+                <a href="#achievements" class="nav-link text-gray-300 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-trophy text-xl"></i>
+                    <span class="nav-tooltip">Achievements</span>
+                </a>
+                <a href="./for-schools.html" class="nav-link text-gray-300 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-school text-xl"></i>
+                    <span class="nav-tooltip">For Schools</span>
+                </a>
+                <a href="#founder" class="nav-link text-gray-300 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-user text-xl"></i>
+                    <span class="nav-tooltip">Founder</span>
+                </a>
+                <a href="./contact.html" class="nav-link text-gray-300 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-envelope text-xl"></i>
+                    <span class="nav-tooltip">Contact</span>
+                </a>
+            </div>
+            <div class="flex items-center gap-4">
+                 <a href="./login.html" class="hidden sm:block text-gray-300 hover:text-indigo-400 transition-colors font-medium cta-button">
+                    School Login
+                </a>
+                <a href="./enroll.html" class="hidden md:block bg-indigo-600 text-white px-5 py-2 rounded-lg hover:bg-indigo-500 transition-colors cta-button">
+                    Enroll Now
+                </a>
+            </div>
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" class="md:hidden text-gray-300 focus:outline-none cta-button">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4 space-y-3">
+            <a href="#features" class="nav-link block text-gray-300 hover:text-indigo-400">Features</a>
+            <a href="#courses" class="nav-link block text-gray-300 hover:text-indigo-400">Courses</a>
+            <a href="#achievements" class="nav-link block text-gray-300 hover:text-indigo-400">Achievements</a>
+            <a href="./for-schools.html" class="nav-link block text-gray-300 hover:text-indigo-400">For Schools</a>
+            <a href="#founder" class="nav-link block text-gray-300 hover:text-indigo-400">Founder</a>
+            <a href="./contact.html" class="nav-link block text-gray-300 hover:text-indigo-400">Contact</a>
+             <a href="./login.html" class="cta-button block text-gray-200 text-center mt-2 px-5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600">
+                School Login
+            </a>
+             <a href="./enroll.html" class="cta-button block bg-indigo-600 text-white text-center mt-2 px-5 py-2 rounded-lg hover:bg-indigo-500">
+                Enroll Now
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero" class="section min-h-screen flex items-center bg-grid-slate-700/[0.05]">
+            <div class="container mx-auto px-6 text-center">
+                <h1 id="main-headline" class="text-4xl md:text-6xl font-extrabold text-white leading-tight">
+                    <span class="text-white">Transforming Education, Inspiring Innovation</span> <span class="gradient-text">– SmartZen.</span>
+                </h1>
+                <p class="mt-6 text-lg text-gray-400 max-w-2xl mx-auto">
+                    Welcome to Smart Zen, where we transform students into the innovators of tomorrow with cutting-edge courses in AI, Robotics, Programming, and essential Soft Skills.
+                </p>
+                <div class="mt-8">
+                    <div class="aspect-video max-w-3xl mx-auto bg-slate-800 rounded-xl shadow-2xl shadow-indigo-500/20 overflow-hidden border border-slate-700">
+                        <iframe id="main-video" class="w-full h-full" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EdTech Features Section -->
+        <section id="features" class="section py-20 bg-slate-900/50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">A Smarter Way to Learn</h2>
+                    <p class="mt-3 text-gray-400">Our platform is built with next-gen features for an immersive learning experience.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div id="feature-1" class="interactive-card bg-slate-800/60 p-6 rounded-xl border border-slate-700 text-center">
+                        <h3 class="feature-title text-xl font-bold text-white">Gamified Learning</h3>
+                        <p class="feature-desc mt-2 text-gray-400">Students earn points, badges, and level up, making learning addictive and fun.</p>
+                    </div>
+                    <div id="feature-2" class="interactive-card bg-slate-800/60 p-6 rounded-xl border border-slate-700 text-center">
+                        <h3 class="feature-title text-xl font-bold text-white">AI-Powered Assistance</h3>
+                        <p class="feature-desc mt-2 text-gray-400">Our AI tutors provide instant help and personalized learning paths 24/7.</p>
+                    </div>
+                    <div id="feature-3" class="interactive-card bg-slate-800/60 p-6 rounded-xl border border-slate-700 text-center">
+                        <h3 class="feature-title text-xl font-bold text-white">Real-time Progress Tracking</h3>
+                        <p class="feature-desc mt-2 text-gray-400">Parents and schools can monitor student performance through a dedicated portal.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Courses Section -->
+        <section id="courses" class="section py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">Our Core Programs & Offers</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
+                    <div class="interactive-card lg:col-span-1 bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <h3 class="text-xl font-bold gradient-text">Programming</h3>
+                        <p class="mt-2 text-gray-400">Master languages like Python and JavaScript.</p>
+                    </div>
+                    <div class="interactive-card lg:col-span-1 bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <h3 class="text-xl font-bold gradient-text">AI & ML</h3>
+                        <p class="mt-2 text-gray-400">Build smart applications with artificial intelligence.</p>
+                    </div>
+                    <div class="interactive-card md:col-span-2 lg:col-span-3 bg-indigo-900/50 p-8 rounded-xl border-2 border-indigo-500 shadow-xl shadow-indigo-500/10">
+                         <h3 class="text-2xl font-extrabold text-white">Full Stack Innovator Bundle</h3>
+                         <p class="mt-2 text-indigo-300">Includes: Programming, AI & Machine Learning, and Robotics.</p>
+                         <div class="mt-4">
+                             <span class="text-lg text-gray-400 line-through">₹21,500</span>
+                             <span class="text-3xl font-bold text-white ml-2">₹18,000</span>
+                             <span class="text-green-400 font-semibold ml-2">SAVE 15%</span>
+                         </div>
+                    </div>
+                    <div class="interactive-card lg:col-span-1 bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <h3 class="text-xl font-bold gradient-text">Robotics</h3>
+                        <p class="mt-2 text-gray-400">Design, build, and program your own robots.</p>
+                    </div>
+                     <div class="interactive-card lg:col-span-1 bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <h3 class="text-xl font-bold gradient-text">Soft Skills</h3>
+                        <p class="mt-2 text-gray-400">Develop leadership and critical thinking skills.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Achievements Section -->
+        <section id="achievements" class="section py-20 bg-slate-900/50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">Hall of Fame</h2>
+                    <p class="mt-3 text-gray-400">Celebrating the incredible projects and achievements of our students.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div id="achievement-1" class="interactive-card bg-slate-800/60 rounded-xl border border-slate-700 overflow-hidden">
+                        <img src="https://placehold.co/600x400/1e293b/c084fc?text=AI+Project" alt="Student Project 1" class="achievement-image w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="achievement-title font-bold text-white">AI-Powered Chess Bot</h3>
+                            <p class="achievement-info text-gray-400 text-sm">By Anya, Grade 10</p>
+                        </div>
+                    </div>
+                    <div id="achievement-2" class="interactive-card bg-slate-800/60 rounded-xl border border-slate-700 overflow-hidden">
+                        <img src="https://placehold.co/600x400/1e293b/c084fc?text=Robotics" alt="Student Project 2" class="achievement-image w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="achievement-title font-bold text-white">Obstacle-Avoiding Robot</h3>
+                            <p class="achievement-info text-gray-400 text-sm">By Rohan & Priya, Grade 9</p>
+                        </div>
+                    </div>
+                    <div id="achievement-3" class="interactive-card bg-slate-800/60 rounded-xl border border-slate-700 overflow-hidden">
+                        <img src="https://placehold.co/600x400/1e293b/c084fc?text=App+Dev" alt="Student Project 3" class="achievement-image w-full h-48 object-cover">
+                        <div class="p-4">
+                            <h3 class="achievement-title font-bold text-white">Community Help App</h3>
+                            <p class="achievement-info text-gray-400 text-sm">By Team Innovate, Grade 11</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Founder Section -->
+        <section id="founder" class="section bg-slate-900/50 py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white">Meet the Founder</h2>
+                    <p class="mt-3 text-gray-400">The driving force behind Smart Zen's vision.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-12 items-center">
+                    <div class="md:col-span-1 text-center">
+                        <img id="founder-photo" src="https://placehold.co/400x400/1e293b/c084fc?text=Your+Photo" alt="Founder's Name" class="rounded-full shadow-lg mx-auto w-64 h-64 object-cover border-4 border-indigo-500 glow-effect">
+                    </div>
+                    <div class="md:col-span-2">
+                        <h3 id="founder-name" class="text-3xl font-bold gradient-text">Your Name</h3>
+                        <p id="founder-title" class="text-xl text-gray-400 mt-1">Founder & Lead Educator</p>
+                        <p id="founder-bio" class="mt-6 text-gray-300">
+                            With a deep passion for technology and education, I founded Smart Zen to bridge the gap between traditional learning and the demands of the future. My mission is to empower every student with the technical and soft skills needed to innovate and lead in the 21st century. I have [X] years of experience in [Your Field, e.g., software development and AI research], and I believe in a hands-on, project-based approach to make learning intuitive, engaging, and impactful.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-700">
+        <div class="container mx-auto px-6 py-4 text-center text-gray-400">
+            <p>&copy; 2024 Smart Zen. All Rights Reserved.</p>
+            <p class="mt-2 text-xs"><a href="./admin-login.html" class="hover:text-red-400 transition-colors">Admin Login</a></p>
+        </div>
+    </footer>
+
+    <!-- Robot Assistant HTML -->
+    <div id="robot-assistant">
+        <div id="robot-chat-bubble"></div>
+        <svg viewBox="0 0 100 125" fill="#e2e8f0" xmlns="http://www.w3.org/2000/svg">
+            <g class="robot-body">
+                <path d="M89.3,56.5H10.7C7.6,56.5,5,59.1,5,62.2v29.1c0,3.1,2.6,5.7,5.7,5.7h78.7c3.1,0,5.7-2.6,5.7-5.7V62.2 C95,59.1,92.4,56.5,89.3,56.5z" fill="#475569"/>
+                <path d="M82.2,43.2H17.8c-2.1,0-3.8,1.7-3.8,3.8v9.5h72V47C86,44.9,84.3,43.2,82.2,43.2z" fill="#64748b"/>
+                <circle cx="28.5" cy="79.5" r="5" fill="#c084fc"/><circle cx="50" cy="79.5" r="7" fill="#818cf8"/><circle cx="71.5" cy="79.5" r="5" fill="#c084fc"/>
+                <rect x="46" y="36.2" width="8" height="10" fill="#94a3b8"/>
+            </g>
+            <g class="robot-head">
+                 <path d="M72.5,10.2H27.5c-3.1,0-5.7,2.6-5.7,5.7v24.3c0,3.1,2.6,5.7,5.7,5.7h45.1c3.1,0,5.7-2.6,5.7-5.7V15.9 C78.2,12.7,75.6,10.2,72.5,10.2z" fill="#94a3b8"/>
+                 <rect x="32" y="20" width="36" height="16" rx="4" fill="#0F172A"/>
+                 <circle cx="42" cy="28" r="4" fill="#a78bfa"/><circle cx="58" cy="28" r="4" fill="#a78bfa"/>
+            </g>
+            <g class="robot-arm">
+                 <path d="M14,45.2c-2.1-1.3-4.9-0.5-6.2,1.6s-0.5,4.9,1.6,6.2l12.1,7.1c2.1,1.3,4.9,0.5,6.2-1.6c1.3-2.1,0.5-4.9-1.6-6.2 L14,45.2z" fill="#64748b"/>
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+             // --- CONTENT LOADING SCRIPT ---
+            const loadPageContent = () => {
+                const savedContentJSON = localStorage.getItem('smartZenSiteContent');
+                if (!savedContentJSON) return;
+               
+                const siteContent = JSON.parse(savedContentJSON);
+                const homepage = siteContent.homepage;
+
+                // Apply background image if available
+                if (siteContent.backgroundImage) {
+                    document.body.style.setProperty('--bg-image', `url(${siteContent.backgroundImage})`);
+                }
+
+                if (homepage.logo) { document.getElementById('site-logo').src = homepage.logo; }
+                document.getElementById('main-headline').innerHTML = homepage.headline;
+                document.getElementById('main-video').src = homepage.videoUrl;
+
+                homepage.features.forEach((feature, i) => {
+                    const featureEl = document.getElementById(`feature-${i + 1}`);
+                    if (featureEl) {
+                        featureEl.querySelector('.feature-title').textContent = feature.title;
+                        featureEl.querySelector('.feature-desc').textContent = feature.desc;
+                    }
+                });
+               
+                homepage.achievements.forEach((ach, i) => {
+                     const achEl = document.getElementById(`achievement-${i + 1}`);
+                     if(achEl) {
+                        achEl.querySelector('.achievement-title').textContent = ach.title;
+                        achEl.querySelector('.achievement-info').textContent = ach.info;
+                     }
+                });
+
+                if(homepage.founder.photo) { document.getElementById('founder-photo').src = homepage.founder.photo; }
+                document.getElementById('founder-name').textContent = homepage.founder.name;
+                document.getElementById('founder-title').textContent = homepage.founder.title;
+                document.getElementById('founder-bio').textContent = homepage.founder.bio;
+            };
+
+            loadPageContent();
+
+            // --- INTERACTIVE FEATURES SCRIPT ---
+            const spotlight = document.getElementById('magic-mouse-spotlight');
+            const cursor = document.querySelector('.custom-cursor');
+           
+            window.addEventListener('mousemove', e => {
+                spotlight.style.left = e.clientX + 'px';
+                spotlight.style.top = e.clientY + 'px';
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+
+             document.querySelectorAll('.nav-link, .cta-button, .interactive-card, a').forEach(item => {
+                item.addEventListener('mouseenter', () => {
+                    spotlight.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                    spotlight.style.background = 'radial-gradient(circle, rgba(167, 139, 250, 0.25) 0%, transparent 60%)';
+                });
+                item.addEventListener('mouseleave', () => {
+                     spotlight.style.transform = 'translate(-50%, -50%) scale(1)';
+                     spotlight.style.background = 'radial-gradient(circle, rgba(167, 139, 250, 0.15) 0%, transparent 60%)';
+                });
+            });
+
+            // Audio Logic
+            let audioInitialized = false;
+            const waterDropSynth = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.15, sustain: 0, release: 0.2 } }).toDestination();
+            waterDropSynth.volume.value = -10;
+            const oceanNoise = new Tone.Noise("pink").toDestination();
+            const oceanFilter = new Tone.AutoFilter({ frequency: 0.05, baseFrequency: 150, octaves: 3 }).toDestination();
+            oceanNoise.connect(oceanFilter);
+            oceanNoise.volume.value = -45;
+
+            const initAudio = async () => {
+                if (!audioInitialized) {
+                    await Tone.start(); audioInitialized = true;
+                    oceanFilter.start(); oceanNoise.start();
+                }
+            };
+            document.body.addEventListener('click', initAudio, { once: true });
+            document.body.addEventListener('keydown', initAudio, { once: true });
+
+            document.querySelectorAll('.nav-link, .cta-button, .interactive-card').forEach(item => {
+                item.addEventListener('mouseenter', () => { if (audioInitialized) waterDropSynth.triggerAttackRelease('C6', '8n'); });
+            });
+           
+             // Robot Logic
+            const robot = document.getElementById('robot-assistant');
+            const chatBubble = document.getElementById('robot-chat-bubble');
+            let conversationState = 'idle';
+            let userRole = null;
+             const conversation = {
+                greeting: {
+                    text: "Hi! I'm ZenBot. To give you the best tour, who am I speaking with?",
+                    options: [
+                        { text: "A Student", action: () => setRole('student') },
+                        { text: "A Parent", action: () => setRole('parent') },
+                        { text: "A School Admin", action: () => setRole('school') }
+                    ]
+                },
+                student: { text: "Awesome! What would you like to see first?", options: [{ text: "Our Courses", action: () => guideToSection('#courses') }, { text: "Student Projects", action: () => guideToSection('#achievements') },] },
+                parent: { text: "Welcome! Where should we begin?", options: [{ text: "Core Programs", action: () => guideToSection('#courses') }, { text: "Platform Features", action: () => guideToSection('#features') }, { text: "The Founder", action: () => guideToSection('#founder') },] },
+                school: { text: "Great! What are you interested in?", options: [{ text: "Partnership Info", action: () => window.location.href = './for-schools.html' }, { text: "Our Features", action: () => guideToSection('#features') }, { text: "Go to Login", action: () => window.location.href = './login.html' },] }
+            };
+            const tourRoadmap = { '#courses': { next: '#achievements', prompt: "See what you could build with these skills?" }, '#features': { next: '#courses', prompt: "Want to see the courses that use these features?" }, '#achievements': { next: '#founder', prompt: "Want to meet the person behind the vision?" }, '#founder': { next: '#courses', prompt: "Ready to check out the courses?" } };
+            setTimeout(() => { conversationState = 'greeting'; updateChatBubble(conversation.greeting); chatBubble.classList.add('visible'); }, 3500);
+            robot.addEventListener('click', () => { if (conversationState === 'guiding') return; chatBubble.classList.toggle('visible'); });
+            function setRole(role) { userRole = role; conversationState = role; updateChatBubble(conversation[role]); }
+            function updateChatBubble({ text, options }) { chatBubble.innerHTML = text; const buttonContainer = document.createElement('div'); buttonContainer.className = 'mt-2'; options.forEach(opt => { const button = document.createElement('button'); button.textContent = opt.text; button.onclick = (e) => { e.stopPropagation(); opt.action(); }; buttonContainer.appendChild(button); }); chatBubble.appendChild(buttonContainer); }
+            function guideToSection(targetId) {
+                if (!targetId.startsWith('#')) { window.location.href = targetId; return; }
+                const targetElement = document.querySelector(targetId); if (!targetElement) return; conversationState = 'guiding'; const targetRect = targetElement.getBoundingClientRect(); const robotRect = robot.getBoundingClientRect(); const travelX = targetRect.left - robotRect.left - (robotRect.width / 2) + (targetRect.width / 2); const travelY = targetRect.top - robotRect.top + 50; const sectionName = targetId.substring(1); chatBubble.innerHTML = `On my way to the <br/><b>${sectionName}</b> section!`; chatBubble.classList.add('visible'); robot.style.transform = `translate(${travelX}px, ${travelY}px)`; window.scrollTo({ top: targetElement.offsetTop - 80, behavior: 'smooth' }); setTimeout(() => { targetElement.style.transition = 'box-shadow 0.5s'; targetElement.style.boxShadow = '0 0 40px rgba(167, 139, 250, 0.5)'; setTimeout(() => { targetElement.style.boxShadow = ''; robot.style.transform = 'translate(0, 0)'; const nextStep = tourRoadmap[targetId]; if (nextStep) { conversationState = 'tour_suggestion'; updateChatBubble({ text: nextStep.prompt, options: [{ text: "Yes, please!", action: () => guideToSection(nextStep.next) }, { text: "No, thanks.", action: () => endTour() }] }); } else { endTour(); } }, 2500); }, 1500); }
+            function endTour() { conversationState = userRole || 'greeting'; const options = userRole ? conversation[userRole] : conversation.greeting; updateChatBubble({ text: "What else can I show you?", options: options.options }); }
+
+        });
+    </script>
+</body>
+</html>

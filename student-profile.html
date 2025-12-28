@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - Smart Zen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0F172A; }
+        .gradient-text { background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .progress-bar-bg { background-color: #334155; }
+        .progress-bar { transition: width 0.5s ease-in-out; }
+        /* Admin Toggle Styles */
+        #admin-toggle:checked ~ .dot {
+            transform: translateX(100%);
+            background-color: #818cf8;
+        }
+         #admin-toggle:checked ~ .block {
+            background-color: #4338ca;
+        }
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #334155;
+            outline: none;
+            opacity: 0.7;
+            -webkit-transition: .2s;
+            transition: opacity .2s;
+            border-radius: 9999px;
+        }
+        .slider:hover {
+            opacity: 1;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #c084fc;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #c084fc;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+    <header class="bg-slate-900/70 backdrop-blur-md sticky top-0 z-50 border-b border-slate-700">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="./index.html" class="flex items-center gap-2 text-2xl font-bold gradient-text">
+                <img src="https://placehold.co/40x40/1e293b/c084fc?text=SZ" alt="Smart Zen Logo" class="h-8 w-8 rounded-full">
+                Student Profile
+            </a>
+            <div class="flex items-center gap-4">
+                 <a href="./dashboard.html" class="text-gray-300 hover:text-indigo-400 transition-colors font-medium">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="py-12 px-4 sm:px-6 lg:px-8">
+        <div class="container mx-auto">
+             <div class="flex justify-end mb-4">
+                <label for="admin-toggle" class="flex items-center cursor-pointer">
+                    <span class="mr-3 text-sm font-medium text-gray-300">Admin Mode</span>
+                    <div class="relative">
+                        <input type="checkbox" id="admin-toggle" class="sr-only">
+                        <div class="block bg-gray-600 w-14 h-8 rounded-full transition"></div>
+                        <div class="dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition"></div>
+                    </div>
+                </label>
+             </div>
+
+            <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-lg">
+                <!-- Profile Header -->
+                <div class="flex flex-col md:flex-row items-center gap-8 mb-8">
+                    <img src="https://placehold.co/128x128/1e293b/c084fc?text=AS" class="w-32 h-32 rounded-full border-4 border-indigo-500" alt="Aarav Sharma">
+                    <div>
+                        <h1 id="student-name" class="text-4xl font-bold text-white">Aarav Sharma</h1>
+                        <p id="student-grade" class="text-xl text-gray-400">Grade 8</p>
+                    </div>
+                </div>
+
+                <!-- Course Progress -->
+                <div>
+                    <h2 class="text-2xl font-semibold text-white mb-6">Course Progress</h2>
+                    <div class="space-y-6">
+                        <!-- Programming -->
+                        <div>
+                            <p class="font-medium">Programming Fundamentals</p>
+                            <div class="flex items-center gap-4 mt-2">
+                                <div class="w-full progress-bar-bg rounded-full h-3">
+                                    <div id="progress-programming" class="bg-green-500 h-3 rounded-full progress-bar" style="width: 85%"></div>
+                                </div>
+                                <span id="progress-programming-label" class="font-semibold w-12 text-right">85%</span>
+                                <input id="slider-programming" type="range" min="0" max="100" value="85" class="slider w-48 hidden">
+                            </div>
+                        </div>
+                        <!-- AI & ML -->
+                        <div>
+                            <p class="font-medium">AI & Machine Learning</p>
+                             <div class="flex items-center gap-4 mt-2">
+                                <div class="w-full progress-bar-bg rounded-full h-3">
+                                    <div id="progress-ai" class="bg-blue-500 h-3 rounded-full progress-bar" style="width: 60%"></div>
+                                </div>
+                                <span id="progress-ai-label" class="font-semibold w-12 text-right">60%</span>
+                                <input id="slider-ai" type="range" min="0" max="100" value="60" class="slider w-48 hidden">
+                            </div>
+                        </div>
+                         <!-- Robotics -->
+                        <div>
+                            <p class="font-medium">Robotics</p>
+                             <div class="flex items-center gap-4 mt-2">
+                                <div class="w-full progress-bar-bg rounded-full h-3">
+                                    <div id="progress-robotics" class="bg-yellow-500 h-3 rounded-full progress-bar" style="width: 30%"></div>
+                                </div>
+                                <span id="progress-robotics-label" class="font-semibold w-12 text-right">30%</span>
+                                <input id="slider-robotics" type="range" min="0" max="100" value="30" class="slider w-48 hidden">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- Gamification Stats -->
+                <div class="mt-12">
+                     <h2 class="text-2xl font-semibold text-white mb-6">Gamification Stats</h2>
+                     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+                         <div class="bg-slate-700/50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-400">XP Points</p>
+                            <p id="xp-points" class="text-3xl font-bold gradient-text">1,250</p>
+                         </div>
+                         <div class="bg-slate-700/50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-400">Level</p>
+                            <p id="level" class="text-3xl font-bold gradient-text">8</p>
+                         </div>
+                          <div class="bg-slate-700/50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-400">Badges Earned</p>
+                            <p id="badges" class="text-3xl font-bold gradient-text">12</p>
+                         </div>
+                         <div class="bg-slate-700/50 p-4 rounded-lg">
+                            <p class="text-sm text-gray-400">Rank</p>
+                            <p id="rank" class="text-3xl font-bold gradient-text">#24</p>
+                         </div>
+                     </div>
+                </div>
+                <div class="mt-8 flex justify-end">
+                    <button id="save-changes" class="bg-indigo-600 text-white px-8 py-3 rounded-lg hover:bg-indigo-500 transition-colors font-semibold hidden">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const adminToggle = document.getElementById('admin-toggle');
+            const sliders = document.querySelectorAll('.slider');
+            const saveButton = document.getElementById('save-changes');
+
+            const progressBars = {
+                programming: document.getElementById('progress-programming'),
+                ai: document.getElementById('progress-ai'),
+                robotics: document.getElementById('progress-robotics'),
+            };
+            const progressLabels = {
+                programming: document.getElementById('progress-programming-label'),
+                ai: document.getElementById('progress-ai-label'),
+                robotics: document.getElementById('progress-robotics-label'),
+            };
+            const progressSliders = {
+                programming: document.getElementById('slider-programming'),
+                ai: document.getElementById('slider-ai'),
+                robotics: document.getElementById('slider-robotics'),
+            };
+            
+            adminToggle.addEventListener('change', () => {
+                if (adminToggle.checked) {
+                    // Admin mode ON
+                    sliders.forEach(slider => slider.classList.remove('hidden'));
+                    Object.values(progressLabels).forEach(label => label.classList.add('hidden'));
+                    saveButton.classList.remove('hidden');
+                } else {
+                    // Admin mode OFF
+                    sliders.forEach(slider => slider.classList.add('hidden'));
+                    Object.values(progressLabels).forEach(label => label.classList.remove('hidden'));
+                    saveButton.classList.add('hidden');
+                }
+            });
+
+            // Sync sliders with progress bars and labels in real-time
+            for (const key in progressSliders) {
+                progressSliders[key].addEventListener('input', (event) => {
+                    const value = event.target.value;
+                    progressBars[key].style.width = `${value}%`;
+                    // Even though the label is hidden, we can update it for when admin mode is turned off
+                    progressLabels[key].textContent = `${value}%`; 
+                });
+            }
+            
+            saveButton.addEventListener('click', () => {
+                // In a real app, this would send data to a server.
+                // For now, we'll just update the labels and hide admin controls.
+                for (const key in progressSliders) {
+                    const value = progressSliders[key].value;
+                    progressLabels[key].textContent = `${value}%`;
+                }
+                adminToggle.checked = false;
+                adminToggle.dispatchEvent(new Event('change')); // Trigger change event to hide controls
+                
+                // Show a confirmation message
+                const confirmation = document.createElement('div');
+                confirmation.textContent = 'Changes Saved!';
+                confirmation.className = 'fixed bottom-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-lg';
+                document.body.appendChild(confirmation);
+                setTimeout(() => {
+                    confirmation.remove();
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>
+

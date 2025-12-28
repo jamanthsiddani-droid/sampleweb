@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Your School - Smart Zen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+         body { font-family: 'Inter', sans-serif; background-color: #0F172A; }
+         .form-input { background-color: #1e293b; border-color: #334155; }
+        .form-input:focus { ring-color: #818cf8; border-color: #818cf8; }
+        .gradient-text { background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .step { display: none; }
+        .step.active { display: block; }
+    </style>
+</head>
+<body class="text-gray-200">
+    <header class="bg-slate-900/70 backdrop-blur-md sticky top-0 z-50 border-b border-slate-700">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="./index.html" class="flex items-center gap-2 text-2xl font-bold gradient-text">
+                <img src="https://placehold.co/40x40/1e293b/c084fc?text=SZ" alt="Smart Zen Logo" class="h-8 w-8 rounded-full">
+                Smart Zen
+            </a>
+            <div class="flex items-center gap-4">
+                 <a href="./login.html" class="text-gray-300 hover:text-indigo-400 transition-colors font-medium">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Login
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-xl mx-auto">
+             <div id="registration-container">
+                <!-- Step 1: Details -->
+                <div id="step-1" class="step active">
+                    <h1 class="text-center text-4xl font-extrabold text-white mb-4">Partner with Smart Zen</h1>
+                    <p class="text-center text-gray-400 mb-8">Register your institution to get started.</p>
+                    <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-2xl shadow-indigo-500/10">
+                        <form id="details-form" class="space-y-6">
+                            <input type="text" id="school-name" placeholder="School Name" required class="form-input w-full p-3 rounded-lg">
+                            <input type="text" id="contact-name" placeholder="Contact Person's Name" required class="form-input w-full p-3 rounded-lg">
+                            <input type="email" id="email" placeholder="Official Email Address" required class="form-input w-full p-3 rounded-lg">
+                            <input type="tel" id="phone" placeholder="Contact Phone Number" required class="form-input w-full p-3 rounded-lg">
+                            <input type="password" id="password" placeholder="Create a Password" required class="form-input w-full p-3 rounded-lg">
+                            <div>
+                                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none">
+                                    Next: Choose Plan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Step 2: Subscription Plan -->
+                <div id="step-2" class="step">
+                     <h1 class="text-center text-4xl font-extrabold text-white mb-4">Choose Your Plan</h1>
+                     <p class="text-center text-gray-400 mb-8">Select the best plan for your institution.</p>
+                     <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-2xl shadow-indigo-500/10">
+                        <div class="space-y-4">
+                            <label class="block p-6 rounded-lg bg-slate-700/50 border-2 border-slate-600 hover:border-indigo-500 cursor-pointer">
+                                <input type="radio" name="plan" class="sr-only" checked>
+                                <div class="flex justify-between">
+                                    <h3 class="font-bold text-white text-lg">Basic Plan</h3>
+                                    <p class="font-bold gradient-text text-lg">₹50,000 / year</p>
+                                </div>
+                                <p class="text-gray-400 text-sm mt-1">Up to 100 students. Access to all courses.</p>
+                            </label>
+                             <label class="block p-6 rounded-lg bg-slate-700/50 border-2 border-slate-600 hover:border-indigo-500 cursor-pointer">
+                                <input type="radio" name="plan" class="sr-only">
+                                <div class="flex justify-between">
+                                    <h3 class="font-bold text-white text-lg">Pro Plan</h3>
+                                    <p class="font-bold gradient-text text-lg">₹1,00,000 / year</p>
+                                </div>
+                                <p class="text-gray-400 text-sm mt-1">Up to 500 students. Includes teacher training.</p>
+                            </label>
+                        </div>
+                        <div class="mt-8 flex justify-between items-center">
+                            <button onclick="changeStep(1)" class="text-gray-400 hover:text-white transition-colors font-semibold">Back</button>
+                            <button onclick="changeStep(3)" class="bg-indigo-600 text-white px-8 py-3 rounded-lg hover:bg-indigo-500 transition-colors font-semibold">Proceed to Payment</button>
+                        </div>
+                     </div>
+                </div>
+                 <!-- Step 3: Confirmation -->
+                <div id="step-3" class="step text-center">
+                    <i class="fas fa-check-circle text-green-500 text-6xl mx-auto mb-4"></i>
+                    <h2 class="text-3xl font-bold text-white">Registration Successful!</h2>
+                    <p class="text-gray-400 mt-2">Your account has been created. You can now log in to your school's dashboard.</p>
+                    <div class="mt-8">
+                         <a href="./login.html" class="bg-indigo-600 text-white px-8 py-3 rounded-lg hover:bg-indigo-500 transition-colors font-semibold">Go to Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentStep = 1;
+        const detailsForm = document.getElementById('details-form');
+
+        function changeStep(step) {
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            document.getElementById(`step-${step}`).classList.add('active');
+            currentStep = step;
+        }
+
+        detailsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const schoolName = document.getElementById('school-name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Simulate saving user data to localStorage
+            const userData = {
+                schoolName,
+                email,
+                password
+            };
+            localStorage.setItem('smartZenUser', JSON.stringify(userData));
+            localStorage.setItem('isLoggedIn', 'false'); // Not logged in until they use the login page
+
+            changeStep(2); // Move to the plan selection step
+        });
+    </script>
+</body>
+</html>
+

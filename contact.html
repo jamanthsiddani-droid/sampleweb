@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Smart Zen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Tone.js for sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <style>
+         body { font-family: 'Inter', sans-serif; background-color: #0F172A; cursor: none; }
+         .form-input { background-color: #1e293b; border-color: #334155; }
+        .form-input:focus { ring-color: #818cf8; border-color: #818cf8; }
+        .gradient-text { background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        /* Magic Mouse & Cursor Styles */
+        #magic-mouse-spotlight {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            pointer-events: none;
+            z-index: 9999;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(167, 139, 250, 0.15) 0%, transparent 60%);
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.3s ease-out, background 0.3s ease-out;
+        }
+        body:hover #magic-mouse-spotlight { transform: translate(-50%, -50%) scale(1); }
+        .custom-cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: #c084fc;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: left 0.1s ease-out, top 0.1s ease-out;
+        }
+
+        /* Robot Assistant Styles */
+        #robot-assistant {
+            position: fixed; bottom: 20px; right: -150px; z-index: 1001;
+            width: 120px; cursor: pointer; transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+            animation: slideIn 1s ease-out 1s forwards;
+        }
+        #robot-assistant .robot-arm {
+             animation: waveHand 2s ease-in-out 2s 3;
+             transform-origin: 20px 45px;
+        }
+        #robot-chat-bubble {
+            position: absolute; bottom: 130px; right: 0px; width: 220px;
+            background-color: #1e293b; padding: 12px; border-radius: 12px;
+            color: #e2e8f0; font-size: 0.9rem; text-align: center;
+            opacity: 0; transform: translateY(20px) scale(0.8);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); pointer-events: none;
+        }
+        #robot-chat-bubble.visible {
+            opacity: 1; transform: translateY(0) scale(1); pointer-events: auto;
+        }
+        #robot-chat-bubble button {
+            background-color: #4f46e5; color: white; border: none; padding: 6px 12px;
+            border-radius: 6px; margin: 4px; cursor: pointer; transition: background-color 0.2s;
+        }
+        #robot-chat-bubble button:hover { background-color: #6366f1; }
+        
+        @keyframes slideIn { from { right: -150px; } to { right: 20px; } }
+        @keyframes waveHand {
+            0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(25deg); } 75% { transform: rotate(-15deg); }
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+    <div id="magic-mouse-spotlight"></div>
+    <div class="custom-cursor"></div>
+
+    <header class="bg-slate-900/70 backdrop-blur-md sticky top-0 z-50 border-b border-slate-700">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="./index.html" class="flex items-center gap-2 text-2xl font-bold gradient-text">
+                <img src="https://placehold.co/40x40/1e293b/c084fc?text=SZ" alt="Smart Zen Logo" id="site-logo" class="h-8 w-8 rounded-full">
+                Smart Zen
+            </a>
+            <div class="flex items-center gap-4">
+                 <a href="./index.html" class="text-gray-300 hover:text-indigo-400 transition-colors font-medium">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Home
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center">
+                <h1 class="text-4xl font-extrabold text-white sm:text-5xl">Get in Touch</h1>
+                <p class="mt-4 text-xl text-gray-400">We're here to help and answer any question you might have.</p>
+            </div>
+
+            <div class="mt-16 grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- Contact Info -->
+                <div class="space-y-8">
+                    <div>
+                        <h3 class="text-lg font-semibold gradient-text flex items-center"><i class="fas fa-map-marker-alt w-6 text-center mr-3"></i> Address</h3>
+                        <p id="contact-address" class="text-gray-300 mt-2">123 Tech Park, Innovation Hub,<br>Bangalore, Karnataka 560001</p>
+                    </div>
+                     <div>
+                        <h3 class="text-lg font-semibold gradient-text flex items-center"><i class="fas fa-phone w-6 text-center mr-3"></i> Phone</h3>
+                        <p id="contact-phone" class="text-gray-300 mt-2">+91 98765 43210</p>
+                    </div>
+                     <div>
+                        <h3 class="text-lg font-semibold gradient-text flex items-center"><i class="fas fa-envelope w-6 text-center mr-3"></i> Email</h3>
+                        <p id="contact-email" class="text-gray-300 mt-2">partnerships@smartzen.com</p>
+                    </div>
+                </div>
+                <!-- Contact Form -->
+                <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700">
+                    <form action="#" method="POST" class="space-y-6">
+                        <input type="text" placeholder="Your Name" required class="form-input w-full p-3 rounded-lg">
+                        <input type="email" placeholder="Your Email" required class="form-input w-full p-3 rounded-lg">
+                        <textarea placeholder="Your Message" rows="5" required class="form-input w-full p-3 rounded-lg"></textarea>
+                        <div>
+                            <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-slate-800">
+                                Send Message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Robot Assistant HTML -->
+    <div id="robot-assistant">
+        <div id="robot-chat-bubble"></div>
+        <svg viewBox="0 0 100 125" fill="#e2e8f0" xmlns="http://www.w3.org/2000/svg">
+            <g class="robot-body">
+                <path d="M89.3,56.5H10.7C7.6,56.5,5,59.1,5,62.2v29.1c0,3.1,2.6,5.7,5.7,5.7h78.7c3.1,0,5.7-2.6,5.7-5.7V62.2 C95,59.1,92.4,56.5,89.3,56.5z" fill="#475569"/>
+                <path d="M82.2,43.2H17.8c-2.1,0-3.8,1.7-3.8,3.8v9.5h72V47C86,44.9,84.3,43.2,82.2,43.2z" fill="#64748b"/>
+                <circle cx="28.5" cy="79.5" r="5" fill="#c084fc"/><circle cx="50" cy="79.5" r="7" fill="#818cf8"/><circle cx="71.5" cy="79.5" r="5" fill="#c084fc"/>
+                <rect x="46" y="36.2" width="8" height="10" fill="#94a3b8"/>
+            </g>
+            <g class="robot-head">
+                 <path d="M72.5,10.2H27.5c-3.1,0-5.7,2.6-5.7,5.7v24.3c0,3.1,2.6,5.7,5.7,5.7h45.1c3.1,0,5.7-2.6,5.7-5.7V15.9 C78.2,12.7,75.6,10.2,72.5,10.2z" fill="#94a3b8"/>
+                 <rect x="32" y="20" width="36" height="16" rx="4" fill="#0F172A"/>
+                 <circle cx="42" cy="28" r="4" fill="#a78bfa"/><circle cx="58" cy="28" r="4" fill="#a78bfa"/>
+            </g>
+            <g class="robot-arm">
+                 <path d="M14,45.2c-2.1-1.3-4.9-0.5-6.2,1.6s-0.5,4.9,1.6,6.2l12.1,7.1c2.1,1.3,4.9,0.5,6.2-1.6c1.3-2.1,0.5-4.9-1.6-6.2 L14,45.2z" fill="#64748b"/>
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONTENT LOADING SCRIPT ---
+            const loadPageContent = () => {
+                const savedContentJSON = localStorage.getItem('smartZenSiteContent');
+                if (!savedContentJSON) return;
+                
+                const siteContent = JSON.parse(savedContentJSON);
+
+                if (siteContent.homepage && siteContent.homepage.logo) {
+                    document.getElementById('site-logo').src = siteContent.homepage.logo;
+                }
+
+                const contact = siteContent.contact;
+                if(contact) {
+                    document.getElementById('contact-address').innerHTML = contact.address.replace(',', '<br>');
+                    document.getElementById('contact-phone').textContent = contact.phone;
+                    document.getElementById('contact-email').textContent = contact.email;
+                }
+            };
+
+            loadPageContent();
+
+            // --- INTERACTIVE FEATURES SCRIPT ---
+            const spotlight = document.getElementById('magic-mouse-spotlight');
+            const cursor = document.querySelector('.custom-cursor');
+            
+            window.addEventListener('mousemove', e => {
+                spotlight.style.left = e.clientX + 'px';
+                spotlight.style.top = e.clientY + 'px';
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+
+            // Audio Logic
+            let audioInitialized = false;
+            const waterDropSynth = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.15, sustain: 0, release: 0.2 } }).toDestination();
+            waterDropSynth.volume.value = -10;
+            const oceanNoise = new Tone.Noise("pink").toDestination();
+            const oceanFilter = new Tone.AutoFilter({ frequency: 0.05, baseFrequency: 150, octaves: 3 }).toDestination();
+            oceanNoise.connect(oceanFilter);
+            oceanNoise.volume.value = -45;
+
+            const initAudio = async () => {
+                if (!audioInitialized) {
+                    await Tone.start(); audioInitialized = true;
+                    oceanFilter.start(); oceanNoise.start();
+                }
+            };
+            document.body.addEventListener('click', initAudio, { once: true });
+            document.body.addEventListener('keydown', initAudio, { once: true });
+
+            document.querySelectorAll('a, button').forEach(item => {
+                item.addEventListener('mouseenter', () => { if (audioInitialized) waterDropSynth.triggerAttackRelease('C6', '8n'); });
+            });
+            
+            // Robot Logic
+            const robot = document.getElementById('robot-assistant');
+            const chatBubble = document.getElementById('robot-chat-bubble');
+            const conversation = { text: "Hi! I see you're on the contact page. Can I help you get back to another section?",
+                options: [ { text: "Back to Home", action: () => { window.location.href = './index.html' } }, { text: "Our Courses", action: () => { window.location.href = './index.html#courses' } } ]
+            };
+
+            setTimeout(() => { updateChatBubble(conversation); chatBubble.classList.add('visible'); }, 3500);
+            robot.addEventListener('click', () => { chatBubble.classList.toggle('visible'); });
+
+            function updateChatBubble({ text, options }) {
+                chatBubble.innerHTML = text; const buttonContainer = document.createElement('div');
+                buttonContainer.className = 'mt-2';
+                options.forEach(opt => {
+                    const button = document.createElement('button'); button.textContent = opt.text;
+                    button.onclick = (e) => { e.stopPropagation(); opt.action(); };
+                    buttonContainer.appendChild(button);
+                });
+                chatBubble.appendChild(buttonContainer);
+            }
+        });
+    </script>
+</body>
+</html>
+

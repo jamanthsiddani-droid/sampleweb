@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Zen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0F172A; }
+        .gradient-text { background: linear-gradient(to right, #ef4444, #f87171); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .editable { cursor: pointer; border-bottom: 2px dotted #475569; transition: border-color 0.2s; }
+        .editable:hover { border-bottom-color: #f87171; }
+        .tab-button { transition: all 0.2s; }
+        .tab-button.active { color: #f87171; border-bottom-color: #f87171; }
+        .tab-content { display: none; }
+        /* Modal Styles */
+        .modal-overlay {
+            background-color: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            transform: translateY(20px) scale(0.95);
+        }
+        .modal-overlay.flex { opacity: 1; }
+        .modal-overlay.flex .modal-content { transform: translateY(0) scale(1); }
+    </style>
+</head>
+<body class="text-gray-200">
+    <header class="bg-slate-900/70 backdrop-blur-md sticky top-0 z-50 border-b border-slate-700">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="flex items-center gap-2 text-2xl font-bold gradient-text">
+                <i class="fas fa-shield-halved"></i>
+                Admin Control Panel
+            </h1>
+            <div class="flex items-center gap-4">
+                 <a href="./index.html" class="text-gray-300 hover:text-red-400 transition-colors font-medium">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="py-12 px-4 sm:px-6 lg:px-8">
+        <div class="container mx-auto">
+
+            <!-- Tabs Navigation -->
+            <div class="border-b border-slate-700 mb-8">
+                <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                    <button class="tab-button active whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg border-transparent" data-tab="dashboard">Dashboard</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg border-transparent" data-tab="site-content">Website Content</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg border-transparent" data-tab="school-management">School Management</button>
+                    <button class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg border-transparent" data-tab="course-management">Courses & Offers</button>
+                </nav>
+            </div>
+
+            <!-- Tab Content -->
+            <div id="dashboard" class="tab-content" style="display: block;">
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                    <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <p class="text-sm text-gray-400">Total Partner Schools</p>
+                        <p class="text-4xl font-bold text-white mt-2">12</p>
+                    </div>
+                    <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <p class="text-sm text-gray-400">Total Students Enrolled</p>
+                        <p class="text-4xl font-bold text-white mt-2">1,532</p>
+                    </div>
+                     <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <p class="text-sm text-gray-400">Monthly Revenue</p>
+                        <p class="text-4xl font-bold text-white mt-2">₹8,50,000</p>
+                    </div>
+                    <div class="bg-slate-800/60 p-6 rounded-xl border border-slate-700">
+                        <p class="text-sm text-gray-400">Avg. Course Completion</p>
+                        <p class="text-4xl font-bold text-white mt-2">78%</p>
+                    </div>
+                </div>
+                <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-lg">
+                    <h2 class="text-2xl font-semibold text-white mb-6">Website Traffic & Analytics</h2>
+                    <canvas id="trafficChart" height="100"></canvas>
+                </div>
+            </div>
+
+            <div id="site-content" class="tab-content">
+                 <div class="space-y-8">
+                    <!-- Section: Background Image -->
+                    <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-lg">
+                        <h2 class="text-2xl font-semibold text-white mb-6"><i class="fas fa-image mr-3 text-red-400"></i>Website Background Image</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400 mb-2">Background Image</label>
+                                <input type="file" id="content-background-image" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500"/>
+                                <p class="mt-2 text-xs text-gray-500">Upload a high-quality image for the website background (will be blurred automatically)</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section: Homepage -->
+                    <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-lg">
+                        <h2 class="text-2xl font-semibold text-white mb-6"><i class="fas fa-home mr-3 text-red-400"></i>Homepage Content (`index.html`)</h2>
+                        <div class="space-y-8">
+                             <!-- Subsection: Hero & Identity -->
+                             <div class="border-t border-slate-700 pt-6">
+                                <h3 class="text-lg font-semibold text-gray-300 mb-4">Hero Section & Identity</h3>
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-400 mb-2">Site Logo</label>
+                                            <input type="file" id="content-site-logo" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500"/>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-400 mb-2">Main Headline</label>
+                                            <input type="text" id="content-main-headline" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="Transforming Education, Inspiring Innovation – SmartZen.">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-2">Main Advertisement Video URL (YouTube)</label>
+                                        <input type="text" id="content-main-video" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="https://www.youtube.com/embed/dQw4w9WgXcQ">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Subsection: Features -->
+                            <div class="border-t border-slate-700 pt-6">
+                                <h3 class="text-lg font-semibold text-gray-300 mb-4">Features Section</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div id="content-feature-1" class="space-y-2 bg-slate-900/50 p-4 rounded-lg">
+                                        <label class="font-medium text-gray-300">Feature 1</label>
+                                        <input type="text" placeholder="Title" class="feature-title w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="Gamified Learning">
+                                        <textarea placeholder="Description" class="feature-desc w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm" rows="3">Students earn points, badges, and level up, making learning addictive and fun.</textarea>
+                                    </div>
+                                    <div id="content-feature-2" class="space-y-2 bg-slate-900/50 p-4 rounded-lg">
+                                        <label class="font-medium text-gray-300">Feature 2</label>
+                                        <input type="text" placeholder="Title" class="feature-title w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="AI-Powered Assistance">
+                                        <textarea placeholder="Description" class="feature-desc w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm" rows="3">Our AI tutors provide instant help and personalized learning paths 24/7.</textarea>
+                                    </div>
+                                    <div id="content-feature-3" class="space-y-2 bg-slate-900/50 p-4 rounded-lg">
+                                        <label class="font-medium text-gray-300">Feature 3</label>
+                                        <input type="text" placeholder="Title" class="feature-title w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="Real-time Progress Tracking">
+                                        <textarea placeholder="Description" class="feature-desc w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm" rows="3">Parents and schools can monitor student performance through a dedicated portal.</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                             <!-- Subsection: Hall of Fame -->
+                             <div class="border-t border-slate-700 pt-6">
+                                <h3 class="text-lg font-semibold text-gray-300 mb-4">Achievements (Hall of Fame)</h3>
+                                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div id="content-achievement-1" class="bg-slate-900/50 p-4 rounded-lg space-y-3">
+                                        <h4 class="font-bold">Achievement 1</h4>
+                                        <label class="block text-xs font-medium text-gray-400">Image/Thumbnail</label>
+                                        <input type="file" class="achievement-image block w-full text-sm text-gray-400 file:mr-4 file:py-1 file:px-2 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500"/>
+                                        <label class="block text-xs font-medium text-gray-400">Project Title</label>
+                                        <input type="text" class="achievement-title w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm" value="AI-Powered Chess Bot">
+                                        <label class="block text-xs font-medium text-gray-400">Student Info</label>
+                                        <input type="text" class="achievement-info w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm" value="By Anya, Grade 10">
+                                    </div>
+                                    <div id="content-achievement-2" class="bg-slate-900/50 p-4 rounded-lg space-y-3">
+                                        <h4 class="font-bold">Achievement 2</h4>
+                                        <label class="block text-xs font-medium text-gray-400">Image/Thumbnail</label>
+                                        <input type="file" class="achievement-image block w-full text-sm text-gray-400 file:mr-4 file:py-1 file:px-2 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500"/>
+                                        <label class="block text-xs font-medium text-gray-400">Project Title</label>
+                                        <input type="text" class="achievement-title w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm" value="Obstacle-Avoiding Robot">
+                                        <label class="block text-xs font-medium text-gray-400">Student Info</label>
+                                        <input type="text" class="achievement-info w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm" value="By Rohan & Priya, Grade 9">
+                                    </div>
+                                    <div id="content-achievement-3" class="bg-slate-900/50 p-4 rounded-lg space-y-3">
+                                        <h4 class="font-bold">Achievement 3</h4>
+                                        <label class="block text-xs font-medium text-gray-400">Image/Thumbnail</label>
+                                        <input type="file" class="achievement-image block w-full text-sm text-gray-400 file:mr-4 file:py-1 file:px-2 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500"/>
+                                        <label class="block text-xs font-medium text-gray-400">Project Title</label>
+                                        <input type="text" class="achievement-title w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm" value="Community Help App">
+                                        <label class="block text-xs font-medium text-gray-400">Student Info</label>
+                                        <input type="text" class="achievement-info w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm" value="By Team Innovate, Grade 11">
+                                    </div>
+                                 </div>
+                            </div>
+                            <!-- Subsection: Founder -->
+                            <div class="border-t border-slate-700 pt-6">
+                                <h3 class="text-lg font-semibold text-gray-300 mb-4">Founder Section</h3>
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                    <div class="space-y-4">
+                                        <label class="block text-sm font-medium text-gray-400 mb-2">Founder's Photo</label>
+                                        <input type="file" id="content-founder-photo" class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500"/>
+                                        <label class="block text-sm font-medium text-gray-400 mb-2">Founder's Name & Title</label>
+                                        <input type="text" id="content-founder-name" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="Your Name">
+                                        <input type="text" id="content-founder-title" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="Founder & Lead Educator">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-400 mb-2">Founder's Bio</label>
+                                        <textarea id="content-founder-bio" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" rows="6">With a deep passion for technology and education, I founded Smart Zen to bridge the gap between traditional learning and the demands of the future.</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                     <!-- Section: Other Pages -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                         <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-lg">
+                            <h2 class="text-2xl font-semibold text-white mb-6"><i class="fas fa-school mr-3 text-red-400"></i>For Schools Page</h2>
+                             <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-400 mb-2">Page Headline</label>
+                                    <input type="text" id="content-forschools-headline" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="Partner with the Future of Education">
+                                </div>
+                                 <div>
+                                    <label class="block text-sm font-medium text-gray-400 mb-2">Benefits List (comma-separated)</label>
+                                    <textarea id="content-forschools-benefits" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" rows="3">Curriculum Integration, Teacher Training, Dedicated Support</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-lg">
+                            <h2 class="text-2xl font-semibold text-white mb-6"><i class="fas fa-envelope mr-3 text-red-400"></i>Contact Page</h2>
+                             <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-400 mb-2">Address</label>
+                                    <input type="text" id="content-contact-address" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="123 Tech Park, Innovation Hub, Bangalore">
+                                </div>
+                                 <div>
+                                    <label class="block text-sm font-medium text-gray-400 mb-2">Phone</label>
+                                    <input type="text" id="content-contact-phone" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="+91 98765 43210">
+                                </div>
+                                 <div>
+                                    <label class="block text-sm font-medium text-gray-400 mb-2">Email</label>
+                                    <input type="text" id="content-contact-email" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" value="partnerships@smartzen.com">
+                                </div>
+                            </div>
+                        </div>
+                     </div>
+                    <button id="save-content-btn" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-500 font-semibold w-full text-lg mt-8">Save All Website Content</button>
+                </div>
+            </div>
+
+            <div id="school-management" class="tab-content">
+                 <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-lg">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-semibold text-white">School Partner Management</h2>
+                        <input type="text" placeholder="Search schools..." class="w-1/3 bg-slate-700 border border-slate-600 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="border-b border-slate-600 text-sm text-gray-400">
+                                <tr>
+                                    <th class="py-3 px-4">School Name</th>
+                                    <th class="py-3 px-4 text-center">Enrolled Students</th>
+                                    <th class="py-3 px-4">Subscription Plan</th>
+                                    <th class="py-3 px-4">Annual Revenue</th>
+                                    <th class="py-3 px-4">Renewal Date</th>
+                                    <th class="py-3 px-4"></th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-700">
+                                <tr>
+                                    <td class="py-4 px-4 font-medium text-white editable">Smart Kids School</td>
+                                    <td class="py-4 px-4 text-center">152</td>
+                                    <td class="py-4 px-4"><span class="bg-green-500/20 text-green-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Pro Plan</span></td>
+                                    <td class="py-4 px-4">₹1,00,000</td>
+                                    <td class="py-4 px-4 editable">2025-08-22</td>
+                                    <td class="py-4 px-4"><a href="./admin-student-management.html" class="font-semibold text-indigo-400 hover:text-indigo-300">Manage Students</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="course-management" class="tab-content">
+                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-lg">
+                        <h2 class="text-2xl font-semibold text-white mb-6">Courses & Bundles</h2>
+                        <div class="space-y-4">
+                            <div class="course-item bg-slate-900 p-4 rounded-lg border border-slate-700 flex justify-between items-center" data-course-name="Programming" data-course-desc="Master languages like Python and JavaScript." data-course-price="5000">
+                                <div><h3 class="font-bold text-white">Programming</h3></div>
+                                <button class="edit-course-btn text-sm bg-slate-700 hover:bg-slate-600 py-2 px-4 rounded-md font-semibold">Edit</button>
+                            </div>
+                             <div class="course-item bg-slate-900 p-4 rounded-lg border border-slate-700 flex justify-between items-center" data-course-name="AI & Machine Learning" data-course-desc="Build smart applications with artificial intelligence." data-course-price="7500">
+                                <div><h3 class="font-bold text-white">AI & Machine Learning</h3></div>
+                                <button class="edit-course-btn text-sm bg-slate-700 hover:bg-slate-600 py-2 px-4 rounded-md font-semibold">Edit</button>
+                            </div>
+                            <div class="course-item bg-slate-900 p-4 rounded-lg border border-slate-700 flex justify-between items-center" data-course-name="Robotics" data-course-desc="Design, build, and program your own robots." data-course-price="6000">
+                                <div><h3 class="font-bold text-white">Robotics</h3></div>
+                                <button class="edit-course-btn text-sm bg-slate-700 hover:bg-slate-600 py-2 px-4 rounded-md font-semibold">Edit</button>
+                            </div>
+                             <div class="course-item bg-slate-900 p-4 rounded-lg border border-slate-700 flex justify-between items-center" data-course-name="Soft Skills" data-course-desc="Develop leadership and critical thinking skills." data-course-price="3000">
+                                <div><h3 class="font-bold text-white">Soft Skills</h3></div>
+                                <button class="edit-course-btn text-sm bg-slate-700 hover:bg-slate-600 py-2 px-4 rounded-md font-semibold">Edit</button>
+                            </div>
+                             <div class="course-item bg-indigo-900/50 p-4 rounded-lg border-2 border-indigo-500 flex justify-between items-center" data-course-name="Full Stack Innovator Bundle" data-course-desc="Includes: Programming, AI & ML, Robotics" data-course-price="18000">
+                                <div><h3 class="font-bold text-indigo-300">Full Stack Innovator Bundle</h3></div>
+                                <button class="edit-course-btn text-sm bg-indigo-700 hover:bg-indigo-600 py-2 px-4 rounded-md font-semibold">Edit</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800/60 p-8 rounded-xl border border-slate-700 shadow-lg">
+                         <h2 class="text-2xl font-semibold text-white mb-6">Manage Referral Codes</h2>
+                         <div class="space-y-3 mb-6">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-mono bg-slate-700 px-2 py-1 rounded">SMART10</span>
+                                <span class="text-gray-300">10% Discount</span>
+                                <span class="text-green-400 font-semibold">Active</span>
+                            </div>
+                         </div>
+                         <h3 class="text-lg font-semibold text-white mb-4">Add New Code</h3>
+                         <div class="flex gap-2">
+                             <input type="text" placeholder="Code" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm">
+                             <input type="text" placeholder="Value (% or flat)" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2 text-sm">
+                             <button class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-500 font-semibold text-sm">Add</button>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+   
+    <!-- Modals -->
+    <div id="course-modal" class="modal-overlay fixed inset-0 z-[100] items-center justify-center hidden opacity-0">
+        <div class="modal-content bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg">
+            <div class="p-6 border-b border-slate-700"><h2 id="modal-title" class="text-2xl font-bold text-white">Edit Course</h2></div>
+            <div class="p-8 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Title</label>
+                    <input type="text" id="modal-course-name" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Description</label>
+                    <textarea id="modal-course-desc" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2" rows="3"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Price (INR)</label>
+                    <input type="number" id="modal-course-price" class="w-full bg-slate-700 border border-slate-600 rounded-lg p-2">
+                </div>
+            </div>
+            <div class="p-6 bg-slate-900/50 rounded-b-2xl flex justify-end gap-4">
+                <button id="close-modal-btn" class="bg-slate-600 text-white px-5 py-2 rounded-lg hover:bg-slate-500 font-semibold">Cancel</button>
+                <button id="save-course-btn" class="bg-red-600 text-white px-5 py-2 rounded-lg hover:bg-red-500 font-semibold">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- TAB LOGIC ---
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active', 'text-red-400'));
+                    button.classList.add('active', 'text-red-400');
+                    tabContents.forEach(content => { content.style.display = 'none'; });
+                    document.getElementById(button.dataset.tab).style.display = 'block';
+                });
+            });
+
+            // --- ANALYTICS CHART LOGIC ---
+            const ctx = document.getElementById('trafficChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Website Visitors', data: [1200, 1900, 3000, 5000, 2300, 3100, 4500],
+                        borderColor: '#818cf8', backgroundColor: 'rgba(129, 140, 248, 0.1)', fill: true, tension: 0.4
+                    }, {
+                        label: 'New Enrollments', data: [20, 45, 60, 85, 50, 75, 110],
+                        borderColor: '#f87171', backgroundColor: 'rgba(248, 113, 113, 0.1)', fill: true, tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.1)' }, ticks: { color: '#94a3b8' } }
+                    },
+                    plugins: { legend: { labels: { color: '#e2e8f0' } } }
+                }
+            });
+
+            // --- COURSE EDIT MODAL LOGIC ---
+            const courseModal = document.getElementById('course-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const saveCourseBtn = document.getElementById('save-course-btn');
+            // ... (rest of the modal logic is unchanged)
+
+            // --- NEW: CONTENT MANAGEMENT SAVE/LOAD LOGIC ---
+            const saveContentBtn = document.getElementById('save-content-btn');
+
+            const fileToDataUrl = (file) => {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            };
+           
+            saveContentBtn.addEventListener('click', async () => {
+                const siteContent = {
+                    backgroundImage: null, // Will be set if a new background image is uploaded
+                    homepage: {
+                        headline: document.getElementById('content-main-headline').value,
+                        videoUrl: document.getElementById('content-main-video').value,
+                        features: [
+                            { title: document.querySelector('#content-feature-1 .feature-title').value, desc: document.querySelector('#content-feature-1 .feature-desc').value },
+                            { title: document.querySelector('#content-feature-2 .feature-title').value, desc: document.querySelector('#content-feature-2 .feature-desc').value },
+                            { title: document.querySelector('#content-feature-3 .feature-title').value, desc: document.querySelector('#content-feature-3 .feature-desc').value },
+                        ],
+                        achievements: [
+                            { title: document.querySelector('#content-achievement-1 .achievement-title').value, info: document.querySelector('#content-achievement-1 .achievement-info').value },
+                            { title: document.querySelector('#content-achievement-2 .achievement-title').value, info: document.querySelector('#content-achievement-2 .achievement-info').value },
+                            { title: document.querySelector('#content-achievement-3 .achievement-title').value, info: document.querySelector('#content-achievement-3 .achievement-info').value },
+                        ],
+                        founder: {
+                            name: document.getElementById('content-founder-name').value,
+                            title: document.getElementById('content-founder-title').value,
+                            bio: document.getElementById('content-founder-bio').value,
+                        }
+                    },
+                    forSchools: {
+                        headline: document.getElementById('content-forschools-headline').value,
+                        benefits: document.getElementById('content-forschools-benefits').value,
+                    },
+                    contact: {
+                        address: document.getElementById('content-contact-address').value,
+                        phone: document.getElementById('content-contact-phone').value,
+                        email: document.getElementById('content-contact-email').value,
+                    }
+                };
+
+                // Handle file uploads
+                const logoFile = document.getElementById('content-site-logo').files[0];
+                if (logoFile) siteContent.homepage.logo = await fileToDataUrl(logoFile);
+
+                const founderPhotoFile = document.getElementById('content-founder-photo').files[0];
+                if (founderPhotoFile) siteContent.homepage.founder.photo = await fileToDataUrl(founderPhotoFile);
+                
+                // Handle background image upload
+                const backgroundImageFile = document.getElementById('content-background-image').files[0];
+                if (backgroundImageFile) siteContent.backgroundImage = await fileToDataUrl(backgroundImageFile);
+               
+                // Save to localStorage
+                localStorage.setItem('smartZenSiteContent', JSON.stringify(siteContent));
+
+                alert('Website content saved successfully!');
+            });
+           
+             // Load content into fields when admin page loads
+            const loadContentForAdmin = () => {
+                const savedContentJSON = localStorage.getItem('smartZenSiteContent');
+                if (!savedContentJSON) return;
+                const siteContent = JSON.parse(savedContentJSON);
+
+                // Populate Homepage fields
+                document.getElementById('content-main-headline').value = siteContent.homepage.headline;
+                document.getElementById('content-main-video').value = siteContent.homepage.videoUrl;
+                siteContent.homepage.features.forEach((feature, i) => {
+                    document.querySelector(`#content-feature-${i+1} .feature-title`).value = feature.title;
+                    document.querySelector(`#content-feature-${i+1} .feature-desc`).value = feature.desc;
+                });
+                siteContent.homepage.achievements.forEach((ach, i) => {
+                    document.querySelector(`#content-achievement-${i+1} .achievement-title`).value = ach.title;
+                    document.querySelector(`#content-achievement-${i+1} .achievement-info`).value = ach.info;
+                });
+                document.getElementById('content-founder-name').value = siteContent.homepage.founder.name;
+                document.getElementById('content-founder-title').value = siteContent.homepage.founder.title;
+                document.getElementById('content-founder-bio').value = siteContent.homepage.founder.bio;
+
+                // Populate For Schools fields
+                document.getElementById('content-forschools-headline').value = siteContent.forSchools.headline;
+                document.getElementById('content-forschools-benefits').value = siteContent.forSchools.benefits;
+
+                // Populate Contact fields
+                document.getElementById('content-contact-address').value = siteContent.contact.address;
+                document.getElementById('content-contact-phone').value = siteContent.contact.phone;
+                document.getElementById('content-contact-email').value = siteContent.contact.email;
+            };
+
+            loadContentForAdmin();
+        });
+    </script>
+</body>
+</html>
